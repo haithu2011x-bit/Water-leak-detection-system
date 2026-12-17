@@ -40,10 +40,45 @@ class DetectionGateTests(unittest.TestCase):
         rows[5]['device_id']='untrusted'
         self.assertTrue(sample_reasons(rows))
 
-    def test_flow_below_spec_rejected(self):
+    def test_low_flow_in_0_to_0_3_is_allowed_for_leak_drops(self):
         rows=fixture()
         rows[6]['flow_z1']=0.2
-        self.assertIn('flow_z1', ' '.join(sample_reasons(rows)))
+        self.assertEqual(sample_reasons(rows), [])
+
+        for value in (-0.1, 6.5):
+            invalid_rows=fixture()
+            invalid_rows[6]['flow_z1']=value
+            self.assertIn('flow_z1', ' '.join(sample_reasons(invalid_rows)))
+
+    def test_candidate_zone_identifies_left_branch(self):
+        meta={"baseline":{
+            "residual":{"median":0.0,"std":0.01},
+            "z1":{"median":1.0,"std":0.01},
+            "z2":{"median":1.0,"std":0.01},
+        }}
+        zone,_=candidate_zone(
+            {"balance_residual":0.5,"z1_mean_10":0.4,"z2_mean_10":0.95},meta)
+        self.assertEqual(zone,"zone1")
+
+    def test_candidate_zone_identifies_right_branch(self):
+        meta={"baseline":{
+            "residual":{"median":0.0,"std":0.01},
+            "z1":{"median":1.0,"std":0.01},
+            "z2":{"median":1.0,"std":0.01},
+        }}
+        zone,_=candidate_zone(
+            {"balance_residual":0.5,"z1_mean_10":0.95,"z2_mean_10":0.4},meta)
+        self.assertEqual(zone,"zone2")
+
+    def test_candidate_zone_identifies_both_branches_as_main(self):
+        meta={"baseline":{
+            "residual":{"median":0.0,"std":0.01},
+            "z1":{"median":1.0,"std":0.01},
+            "z2":{"median":1.0,"std":0.01},
+        }}
+        zone,_=candidate_zone(
+            {"balance_residual":0.6,"z1_mean_10":0.7,"z2_mean_10":0.7},meta)
+        self.assertEqual(zone,"main")
 
     def test_expired_arming_rejected(self):
         with tempfile.TemporaryDirectory() as t:
