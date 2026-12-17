@@ -11,17 +11,16 @@ DEFAULT_DB = ROOT / 'data' / 'water.db'
 
 # Mỗi scenario có nhãn và vị trí kỳ vọng được khóa để tránh nhập sai.
 SCENARIOS = {
-    'N0': ('normal', 'none', 'Khong dung nuoc'),
-    'N1': ('normal', 'z1', 'Chi dung Zone 1 ngat quang'),
-    'N2': ('normal', 'z2', 'Chi dung Zone 2 ngat quang'),
-    'N3': ('normal', 'both', 'Hai zone dong thoi'),
-    'N4': ('normal', 'z1', 'Zone 1 dung lien tuc hop le'),
-    'L1': ('leak', 'z1', 'Ro ri nho Zone 1'),
-    'L2': ('leak', 'z2', 'Ro ri nho Zone 2'),
-    'L3': ('leak', 'z1', 'Ro ri vua Zone 1'),
-    'L4': ('leak', 'z2', 'Ro ri vua Zone 2'),
-    'L5': ('leak', 'main', 'Ro ri chinh GIUA meter tong va meter nhanh'),
-    'F1': ('fault', 'unknown', 'Loi cam bien / mat tin hieu'),
+    'N0': ('normal', 'none', 'Bom tat / khong co dong chay'),
+    'N1': ('normal', 'both', 'Tuan hoan binh thuong on dinh (dong ca 2 van ro)'),
+    'N2': ('normal', 'both', 'Bat/tat bom ngat quang (dong ca 2 van ro)'),
+    'N3': ('normal', 'both', 'Tuan hoan binh thuong keo dai (kiem tra bao gia)'),
+    'L1': ('leak', 'z1', 'Ro nho nhanh trai S1 (mo he van ro trai)'),
+    'L2': ('leak', 'z2', 'Ro nho nhanh phai S2 (mo he van ro phai)'),
+    'L3': ('leak', 'z1', 'Ro vua/lon nhanh trai S1 (mo rong van ro trai)'),
+    'L4': ('leak', 'z2', 'Ro vua/lon nhanh phai S2 (mo rong van ro phai)'),
+    'L5': ('leak', 'main', 'Ro dong thoi ca 2 nhanh (mo ca 2 van ro)'),
+    'F1': ('fault', 'unknown', 'Loi cam bien / ngat tin hieu'),
 }
 
 CREATE_SQL = '''
