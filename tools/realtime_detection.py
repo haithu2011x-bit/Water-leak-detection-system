@@ -68,25 +68,43 @@ def artifacts_ready(approval=APPROVAL, model=MODEL, meta_file=META, arming=ARMIN
 
 
 def candidate_zone(feature_row, meta):
-    """Only a tentative zone; single-flow residual can miss downstream leaks."""
+    """Dinh vi vung nghi ngo cho mo hinh van ro dat TRUOC S1 (trai) va S2 (phai)."""
     baseline = meta.get("baseline", {})
     try:
-        res_baseline = baseline["residual"]
-        res = float(feature_row["balance_residual"])
-        if res - float(res_baseline["median"]) > max(0.2, 4*float(res_baseline["std"])):
-            return "main", "Mat can bang so voi baseline"
-        z1, z2 = baseline["z1"], baseline["z2"]
-        d1 = float(feature_row["z1_mean_10"]) - float(z1["median"])
-        d2 = float(feature_row["z2_mean_10"]) - float(z2["median"])
-        hi1 = d1 > max(0.2, 4*float(z1["std"]))
-        hi2 = d2 > max(0.2, 4*float(z2["std"]))
-        if hi1 and not hi2:
-            return "zone1", "Zone 1 tang so voi baseline"
-        if hi2 and not hi1:
-            return "zone2", "Zone 2 tang so voi baseline"
+        res_b = baseline["residual"]
+        z1_b, z2_b = baseline["z1"], baseline["z2"]
+
+        res_diff = float(feature_row["balance_residual"]) - float(res_b["median"])
+        t_res = max(0.15, 4.0 * float(res_b["std"]))
+
+        # Luu luong sut giam (duong = giam so voi baseline binh thuong)
+        drop_z1 = float(z1_b["median"]) - float(feature_row["z1_mean_10"])
+        drop_z2 = float(z2_b["median"]) - float(feature_row["z2_mean_10"])
+        t_z1 = max(0.10, 3.0 * float(z1_b["std"]))
+        t_z2 = max(0.10, 3.0 * float(z2_b["std"]))
+
+        rel_drop_z1 = drop_z1 / max(float(z1_b["median"]), 0.1)
+        rel_drop_z2 = drop_z2 / max(float(z2_b["median"]), 0.1)
+        margin = 0.15  # nhanh ro phai sut sau hon nhanh con lai it nhat 15%
+
+        if res_diff > t_res:
+            if drop_z1 > t_z1 and (rel_drop_z1 - rel_drop_z2) > margin:
+                return "zone1", (
+                    f"Mat can bang +{res_diff:.2f} L/min; nhanh trai S1 sut "
+                    f"{drop_z1:.2f} L/min ({rel_drop_z1 * 100:.0f}%) manh hon S2"
+                )
+            if drop_z2 > t_z2 and (rel_drop_z2 - rel_drop_z1) > margin:
+                return "zone2", (
+                    f"Mat can bang +{res_diff:.2f} L/min; nhanh phai S2 sut "
+                    f"{drop_z2:.2f} L/min ({rel_drop_z2 * 100:.0f}%) manh hon S1"
+                )
+            return "main", (
+                f"Mat can bang +{res_diff:.2f} L/min, khong tach ro nhanh trai/phai "
+                "(nghi ro dong thoi 2 nhanh hoac truoc diem chia nhanh)"
+            )
     except (KeyError, TypeError, ValueError, OverflowError):
         pass
-    return "unknown", "Luu luong khong du de xac dinh vi tri"
+    return "unknown", "Luu luong bat thuong nhung chua du co so dinh vi zone"
 
 
 def decide(model, meta, rows, model_version, consecutive_anomalies=0, now=None):
