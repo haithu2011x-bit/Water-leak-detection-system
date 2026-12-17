@@ -14,7 +14,11 @@ from statistics import mean, pstdev
 
 SENSORS = ("MAIN", "Z1", "Z2")
 PHASES = ("CAL", "CHECK")
-PATHS = {"Z1_ONLY": ("MAIN", "Z1"), "Z2_ONLY": ("MAIN", "Z2")}
+PATHS = {
+    "BOTH": ("MAIN", "Z1", "Z2"),
+    "Z1_ONLY": ("MAIN", "Z1"),
+    "Z2_ONLY": ("MAIN", "Z2"),
+}
 COLUMNS = (
     "run_id", "phase", "flow_path", "sensor_id", "volume_ml", "pulses_start",
     "pulses_end", "duration_sec", "notes"
@@ -117,6 +121,20 @@ def compute_report(trials: list[Trial]) -> tuple[dict, list[str]]:
                 f"Dong {trial.line}: {trial.sensor_id} ~{trial.flow_lpm:.3f} L/min "
                 "ngoai dai 0.3-6; khong nen dung de hieu chuan/chung minh do chinh xac"
             )
+    # Kiem tra cheo tong the tich cho cac luot do dong thoi 2 nhanh (BOTH)
+    both_groups: dict[tuple[str, str], dict[str, Trial]] = {}
+    for trial in trials:
+        if trial.flow_path == "BOTH":
+            both_groups.setdefault((trial.run_id, trial.phase), {})[trial.sensor_id] = trial
+    for (run_id, phase), group in both_groups.items():
+        if {"MAIN", "Z1", "Z2"}.issubset(group):
+            v_main = group["MAIN"].volume_ml
+            v_sum = group["Z1"].volume_ml + group["Z2"].volume_ml
+            if abs(v_main - v_sum) / max(v_main, 1.0) > 0.02:
+                warnings.append(
+                    f"{phase} {run_id} (BOTH): volume_ml MAIN ({v_main:.1f}) lech >2% "
+                    f"so voi Z1+Z2 ({v_sum:.1f}); kiem tra lai so nhap"
+                )
     for sensor in SENSORS:
         cal = [t for t in trials if t.sensor_id == sensor and t.phase == "CAL"]
         check = [t for t in trials if t.sensor_id == sensor and t.phase == "CHECK"]
