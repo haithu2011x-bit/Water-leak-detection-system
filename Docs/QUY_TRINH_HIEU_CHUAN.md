@@ -1,51 +1,90 @@
 # Quy trình đo và hiệu chuẩn thực tế — 3 cảm biến YF-S401
 
-## I. Chuẩn hóa mô hình và hệ số
+## I. Mô hình vật lý và nguyên tắc hiệu chuẩn
 
-Đồ hình: Bồn → bơm → **MAIN** → T → hai nhánh **Z1** và **Z2**, mỗi nhánh có điểm tạo rò trước cảm biến và đường hồi. Không dùng cảm biến áp suất. Dùng **firmware v2 có `boot_id`/`seq`**; trong giai đoạn hiệu chuẩn luôn giữ `CALIBRATION_MODE = true` nên không publish MQTT hay làm bẩn dữ liệu train.
+Mô hình cố định gồm **1 bơm DC 12V, 3 cảm biến lưu lượng YF-S401 và 2 van tạo rò**. Không có cảm biến áp suất và không lắp thêm van khóa trên các đường hồi.
 
-Firmware đo bằng bộ đếm xung ngắt và in: `dt=... | win M=... Z1=... Z2=... | TOTAL M=... Z1=... Z2=...`. Đây là **số xung tích lũy** sau khi ESP32 khởi động hoặc sau lệnh `r` trên Serial Monitor. Ta đọc hai mốc *bắt đầu* và *kết thúc* ở cùng một lần chạy để tính `pulses = pulses_end - pulses_start`.
+Nhìn theo chiều từ máy bơm tới bể hứng nước rò:
 
-Hệ số cho từng cảm biến riêng:
+- **S0 / MAIN / GPIO25:** trên ống chính sau bơm, trước chữ T chia nhánh.
+- **S1 / Z1 / GPIO26:** nhánh trái, đặt **sau van rò trái**.
+- **S2 / Z2 / GPIO27:** nhánh phải, đặt **sau van rò phải**.
 
-`PULSES_PER_LITER = (tổng số xung các lượt CAL) / (tổng thể tích đo thật của chính cảm biến, đơn vị L)`.
+Hai van rò nằm trước S1 và S2. Đóng cả hai van rò không làm ngừng tuần hoàn: nước vẫn đi đồng thời qua hai nhánh rồi về các đầu hồi. Trong trạng thái bình thường ổn định:
 
-Ở một lượt thử chỉ **Z1 mở**, dòng qua MAIN và Z1 đi tới một điểm xả. Vì vậy cả hai cảm biến được đối chiếu với *cùng thể tích đo ở đầu ra Z1* nếu ống không có rò ngoài ý muốn. Khi chỉ **Z2 mở**, làm tương tự với MAIN và Z2. Cần cân đối sự phân bố tốc độ dòng để MAIN được kiểm tra tại các mức hoạt động khác nhau.
+`V_MAIN ≈ V_Z1 + V_Z2`
 
-## II. Thao tác ghi 1 lượt
+và `flow_main ≈ flow_z1 + flow_z2`. Quy trình hiệu chuẩn chính vì vậy là đo **đồng thời cả hai nhánh**, với `flow_path = BOTH`.
 
-1. Bảo đảm tín hiệu logic 0–3,3 V vào ESP32, bơm dùng nguồn DC tách biệt; kiểm tra ống kín và Sensor đúng hướng.
-2. Đặt `CALIBRATION_MODE = true`; Serial 115200; đóng hai van rò, dừng bơm và chờ dòng nước ổn định, đọc `TOTAL` làm giá trị bắt đầu (hoặc nhập `r` rồi đọc lại). Không cần giả định bộ đếm bắt đầu bằng 0.
-3. Chỉ mở **một** nhánh Z1 hoặc Z2, hứng nước bằng dụng cụ có chia mL. Bấm thời gian bắt đầu, đo dòng ổn định, đóng nhánh và đọc `TOTAL` sau khi xung ngừng tăng. Nếu có nước chảy chưa hứng vào bình (lúc mở/đóng), lượt đó không đủ tin cậy — đo lại.
-4. Ghi `volume_ml`, `pulses_start`, `pulses_end`, `duration_sec` cho MAIN và nhánh đã mở, cùng `run_id`. Dòng MAIN và nhánh trong cùng lượt thường có chung `volume_ml` và `duration_sec`, nhưng mỗi sensor có số xung của riêng nó.
-5. `CAL` ba lượt mỗi nhánh ở tốc độ **trong dải 0,3–6 L/phút**; tốc độ phải được đo từ thể tích và thời gian, không suy từ thông số danh định bơm.
-6. Giữ riêng ít nhất một lượt `CHECK` cho mỗi nhánh, **không dùng để tính hệ số**. Không chọn hay sửa lại hệ số bằng CHECK nếu còn muốn gọi đó là đánh giá độc lập; nếu điều chỉnh, phải thu một lượt CHECK mới.
-7. Trước khi thu dữ liệu AI, ngoài kiểm chứng thể tích từng sensor, làm thêm bài thử hai nhánh đồng thời để so sánh `Main - Z1 - Z2`. Xác định dung sai từ dữ liệu thật.
+Mỗi lượt BOTH cần hứng đồng thời hai đầu ống hồi vào **hai cốc chia vạch riêng biệt**, trong cùng một khoảng thời gian. Thể tích dùng cho dòng MAIN là tổng hai cốc:
 
-**Cảnh báo:** Dải 0,3–6 L/phút được người dùng xác nhận đối với YF-S401 đã chọn; hiệu năng trong dải vẫn cần đo và hiệu chuẩn. Một nhánh có thể nhỏ hơn 0,3 L/phút dù MAIN đo đủ lưu lượng; công cụ sẽ đánh dấu lượt nằm ngoài dải. Bơm được giới thiệu mức danh định 2 L/phút, không coi đó là số đo thực tế.
+`V_MAIN = V_Z1 + V_Z2`
 
-## III. Điền bảng và xuất hệ số
+Không bịt hoặc khóa đường hồi khi bơm đang chạy. Không thêm van khóa đường hồi để phục vụ phép đo.
 
-1. Chép `docs/calibration_trials_template.csv` thành `data/calibration/calibration_trials.csv` (thư mục `data/calibration` có thể tự tạo).
-2. Điền giá trị **thật** vào các cột `volume_ml`, `pulses_start`, `pulses_end`, `duration_sec`. Không sửa `phase`, `sensor_id`, `flow_path` trừ khi bố trí thực nghiệm thay đổi có ghi chú rõ. Không sao chép các số minh họa vào bảng này.
-3. Kiểm tra cấu trúc (có thể chạy ngay lúc chưa có thiết bị):
+## II. Hệ số xung/lít và cách ghi một lượt BOTH
+
+Firmware đếm xung độc lập cho cả ba cảm biến và hiển thị các mốc `TOTAL M`, `TOTAL Z1`, `TOTAL Z2`. Đọc mốc bắt đầu và kết thúc trong cùng một phiên chạy để tính số xung từng cảm biến:
+
+`pulses = pulses_end - pulses_start`
+
+Hệ số cho từng sensor được tính riêng từ các lượt CAL:
+
+`PULSES_PER_LITER = tổng xung của sensor / tổng thể tích thực đi qua sensor (L)`
+
+Với một lượt BOTH:
+
+- Dòng `MAIN`: `volume_ml` bằng tổng thể tích đo được ở hai cốc Z1 và Z2.
+- Dòng `Z1`: `volume_ml` bằng thể tích trong cốc của đầu hồi nhánh trái.
+- Dòng `Z2`: `volume_ml` bằng thể tích trong cốc của đầu hồi nhánh phải.
+- Cả ba dòng có cùng `run_id`, `phase` và `duration_sec`; mỗi sensor ghi cặp `pulses_start`/`pulses_end` riêng.
+
+Công cụ kiểm tra chéo tổng thể tích MAIN với Z1+Z2; chênh lệch tương đối trên 2% sẽ được ghi cảnh báo để kiểm tra lại phép đo và thời điểm đọc.
+
+### Trình tự cho một lượt BOTH
+
+1. Kiểm tra ống, khớp nối, chiều sensor và tín hiệu logic 0–3,3V vào ESP32. Dùng nguồn DC 12V phù hợp cho bơm; giữ phần điện tránh xa nước.
+2. Đặt `CALIBRATION_MODE = true`; mở Serial Monitor ở 115200 baud. Đóng cả hai van rò, bảo đảm hai đường tuần hoàn/đường hồi đều thông suốt.
+3. Đặt hai cốc chia vạch tại hai đầu ống hồi tương ứng Z1 và Z2. Không bóp, bịt hoặc thay đổi tiết diện ống hồi.
+4. Ghi đồng thời mốc xung bắt đầu của MAIN, Z1, Z2 và bắt đầu tính thời gian. Hứng nước ở hai cốc trong cùng khoảng đo, khi dòng chảy đã ổn định.
+5. Kết thúc việc hứng ở cùng thời điểm, dừng đồng hồ và ghi mốc xung kết thúc của cả ba sensor. Đọc thể tích riêng từng cốc; tính `V_MAIN = V_Z1 + V_Z2`.
+6. Nếu nước bị thất thoát ngoài hai cốc, cốc tràn, thay đổi đường ống hoặc thời điểm bắt đầu/kết thúc không đồng bộ, không dùng lượt đó; ghi chú và đo lại.
+7. Nhập ba dòng MAIN/Z1/Z2 cùng `run_id` vào CSV. Không điền số liệu ước lượng hoặc số minh họa.
+
+## III. Số lượt và kiểm tra độc lập
+
+- Thực hiện tối thiểu **3 lượt CAL** đồng thời: `CAL01`, `CAL02`, `CAL03`; mỗi lượt gồm đủ MAIN, Z1, Z2.
+- Thực hiện ít nhất **1 lượt CHECK độc lập**: `CHECK01`, cũng gồm đủ MAIN, Z1, Z2. Không dùng CHECK để tính hệ số.
+- Giữ nguyên điều kiện van rò đóng trong các lượt hiệu chuẩn bình thường. Duy trì dòng ổn định và thể tích đo được nằm trong dải công cụ khuyến nghị `0.3–6 L/min`; các lượt ngoài dải sẽ được cảnh báo và cần xem xét trước khi dùng để chứng minh độ chính xác.
+- Xem cảnh báo sai lệch thể tích MAIN so với Z1+Z2, độ biến thiên hệ số giữa các lượt CAL và sai số CHECK. Mốc 2% (đối chiếu thể tích) và 5% (cảnh báo trong báo cáo hệ số) là ngưỡng kiểm tra của quy trình, không phải cam kết sai số từ nhà sản xuất.
+
+### Phép đo phụ Z1_ONLY / Z2_ONLY
+
+`Z1_ONLY` và `Z2_ONLY` chỉ là lựa chọn phụ nếu cơ cấu hiện có cho phép cô lập nhánh một cách an toàn mà **không lắp thêm van khóa đường hồi và không thay đổi mô hình vật lý đã chốt**. Không có điều kiện cô lập nhánh sẵn có thì không thực hiện phép đo phụ; dùng BOTH làm phương pháp chính.
+
+## IV. Điền template và chạy công cụ
+
+Template chuẩn nằm tại `Docs/calibration_trials_template.csv`: 12 dòng, gồm 3 lượt CAL và 1 lượt CHECK, mỗi lượt có ba sensor MAIN/Z1/Z2 và `flow_path = BOTH`. Bốn cột đo `volume_ml,pulses_start,pulses_end,duration_sec` để trống cho đến khi có số đo thật.
+
+1. Sao chép template thành file dữ liệu riêng, ví dụ `data/calibration/calibration_trials.csv`. Không ghi số đo thật đè lên template mẫu.
+2. Điền đủ dữ liệu thật theo từng lượt và kiểm tra `V_MAIN = V_Z1 + V_Z2`.
+3. Kiểm tra cấu trúc template hoặc file đã nhập:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\flow_calibration.py check --input docs\calibration_trials_template.csv
+python tools/flow_calibration.py check --input Docs/calibration_trials_template.csv
 ```
 
-4. Khi có đủ lượt đo thực, xuất hệ số và báo cáo:
+4. Khi CSV đã có đủ các lượt đo thật, tính hệ số và lưu báo cáo:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\flow_calibration.py report --input data\calibration\calibration_trials.csv --output data\calibration\ket_qua_hieu_chuan.txt
+python tools/flow_calibration.py report --input data/calibration/calibration_trials.csv --output data/calibration/ket_qua_hieu_chuan.txt
 ```
 
-5. Xem các cảnh báo biến thiên hệ số giữa các lượt CAL và sai số phần CHECK. Mốc 5% trong báo cáo **chỉ là ngưỡng gợi ý xem lại**, không phải cam kết sai số nhà sản xuất.
-6. Nhập `PULSES_PER_LITER_MAIN/Z1/Z2` vào `firmware/water_node_usb/water_node_usb.ino`. **Công cụ không sửa firmware tự động**. Sau Verify lần cuối, đổi `CALIBRATION_MODE = false` rồi mới Upload firmware USB.
+5. Đọc toàn bộ cảnh báo; không dùng hệ số nếu dữ liệu đo chưa đầy đủ hoặc chưa được kiểm tra.
+6. Công cụ chỉ xuất các hằng số tham khảo; không sửa firmware tự động. Chỉ cập nhật `PULSES_PER_LITER_MAIN/Z1/Z2` sau khi người vận hành xem xét và xác nhận kết quả hiệu chuẩn thật.
 
-## IV. Lưu trữ phục vụ báo cáo
+## V. Lưu trữ và an toàn dữ liệu
 
-- Giữ file CSV gốc, ảnh sơ đồ đấu ống, nhãn từng cảm biến, ngày thử, điều kiện bơm/van, ghi chú dụng cụ đo, phiên bản firmware.
-- `ket_qua_hieu_chuan.txt` có kết quả hệ số xung/L, độ dao động giữa các lượt CAL và sai số thể tích ước lượng ở lượt CHECK.
-- Không sửa hoặc xoá 7.512 dòng giả lập cũ để hiệu chuẩn; chúng thuộc bộ dữ liệu lịch sử riêng.
-- Chỉ dùng số đo thật cho thử nghiệm AI sau này, và dành phiên test độc lập không đưa vào huấn luyện.
+- Lưu CSV gốc, ảnh sơ đồ ống, vị trí sensor/van, ngày thử, điều kiện bơm/van, ghi chú dụng cụ đo và phiên bản firmware.
+- Không tạo dữ liệu đo giả, không tự huấn luyện model từ các file hiệu chuẩn và không sửa hoặc xóa lịch sử `water.db` để thực hiện hiệu chuẩn.
+- Giữ dữ liệu CAL và CHECK tách biệt; dành các phiên thực nghiệm leak/normal độc lập cho đánh giá AI sau này.

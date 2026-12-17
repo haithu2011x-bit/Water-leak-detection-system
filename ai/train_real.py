@@ -86,17 +86,26 @@ def train(train_files, validation_files, model_output, meta_output):
     model=IsolationForest(n_estimators=200,contamination="auto",random_state=42,n_jobs=-1)
     model.fit(training[FEATURES])
     threshold=float(np.quantile(-model.score_samples(validation[FEATURES]),0.99))
+
+    # Baseline zone thresholds must describe active circulation, not pump-off
+    # samples (N0) or pump-off intervals (N2). Keep all normal rows only as a
+    # fallback when fewer than 20 active-flow rows are available.
+    active_raw = normal_raw[normal_raw["flow_main"] >= 0.3]
+    base_raw = active_raw if len(active_raw) >= 20 else normal_raw
+
     def stats(values):
         return {"median":float(values.median()),"std":float(values.std(ddof=0))}
-    raw_res=normal_raw["flow_main"]-normal_raw["flow_z1"]-normal_raw["flow_z2"]
+
+    raw_res=base_raw["flow_main"]-base_raw["flow_z1"]-base_raw["flow_z2"]
     metadata={
         "version":"real-candidate-v1",
         "created_utc":datetime.now(timezone.utc).isoformat(),
         "features":FEATURES,"threshold":threshold,
         "threshold_method":"99th percentile of independent real normal validation sessions",
-        "baseline":{"z1":stats(normal_raw["flow_z1"]),
-                    "z2":stats(normal_raw["flow_z2"]),
+        "baseline":{"z1":stats(base_raw["flow_z1"]),
+                    "z2":stats(base_raw["flow_z2"]),
                     "residual":stats(raw_res)},
+        "active_flow_rows":int(len(base_raw)),
         "provenance":"real_operator_confirmed",
         "approval_status":"NOT_APPROVED; independent held-out real leak/normal evaluation required",
         "train_feature_rows":len(training),"validation_feature_rows":len(validation),
