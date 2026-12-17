@@ -43,22 +43,35 @@ def read_db(limit=None, max_id=None):
 
 
 def identify_zone(row, meta):
-    """Heuristic dua tren 3 flow + baseline, KHONG phai dinh vi chac chan."""
+    """Heuristic dinh vi cho mo hinh van ro dat TRUOC S1 (trai) va S2 (phai)."""
     b = meta["baseline"]
-    res = float(row["balance_residual"])
-    t_res = max(0.20, 4 * b["residual"]["std"])
-    if res - b["residual"]["median"] > t_res:
-        return "main/unmetered", f"Mat can bang luu luong +{res:.2f} L/min"
+    res_diff = float(row["balance_residual"]) - float(b["residual"]["median"])
+    t_res = max(0.15, 4.0 * float(b["residual"]["std"]))
 
-    dz1 = float(row["z1_mean_10"]) - b["z1"]["median"]
-    dz2 = float(row["z2_mean_10"]) - b["z2"]["median"]
-    t_z1 = max(0.20, 4 * b["z1"]["std"])
-    t_z2 = max(0.20, 4 * b["z2"]["std"])
-    if dz1 > t_z1 and dz2 <= t_z2:
-        return "Zone 1 (nghi ngo)", f"Flow Zone 1 +{dz1:.2f} L/min so voi baseline"
-    if dz2 > t_z2 and dz1 <= t_z1:
-        return "Zone 2 (nghi ngo)", f"Flow Zone 2 +{dz2:.2f} L/min so voi baseline"
-    return "khong chac zone", "Dau hieu luu luong khong du de dinh vi"
+    drop_z1 = float(b["z1"]["median"]) - float(row["z1_mean_10"])
+    drop_z2 = float(b["z2"]["median"]) - float(row["z2_mean_10"])
+    t_z1 = max(0.10, 3.0 * float(b["z1"]["std"]))
+    t_z2 = max(0.10, 3.0 * float(b["z2"]["std"]))
+
+    rel_drop_z1 = drop_z1 / max(float(b["z1"]["median"]), 0.1)
+    rel_drop_z2 = drop_z2 / max(float(b["z2"]["median"]), 0.1)
+    margin = 0.15
+
+    if res_diff > t_res:
+        if drop_z1 > t_z1 and (rel_drop_z1 - rel_drop_z2) > margin:
+            return "Zone 1 - nhanh trai (nghi ngo)", (
+                f"Mat can bang +{res_diff:.2f} L/min; S1 sut {drop_z1:.2f} L/min "
+                f"({rel_drop_z1 * 100:.0f}%) manh hon S2"
+            )
+        if drop_z2 > t_z2 and (rel_drop_z2 - rel_drop_z1) > margin:
+            return "Zone 2 - nhanh phai (nghi ngo)", (
+                f"Mat can bang +{res_diff:.2f} L/min; S2 sut {drop_z2:.2f} L/min "
+                f"({rel_drop_z2 * 100:.0f}%) manh hon S1"
+            )
+        return "main / ca 2 nhanh (nghi ngo)", (
+            f"Mat can bang +{res_diff:.2f} L/min nhung S1 va S2 sut tuong duong"
+        )
+    return "khong chac zone", "Khong ghi nhan mat can bang luu luong truoc S1/S2"
 
 
 def predict_rows(model, meta, features):
