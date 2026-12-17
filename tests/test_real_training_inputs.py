@@ -56,16 +56,24 @@ class RealTrainingInputTests(unittest.TestCase):
         self.assertEqual(len(ids),2)
         self.assertEqual(len(tr),len(va))
 
-    def test_low_range_rejected(self):
-        path=self.write("x.csv")
-        lines=path.read_text().splitlines()
-        # sixth column is flow_z2? Header: id, ts_server, main, z1, z2, ...
+    def test_low_range_allowed_and_out_of_bounds_rejected(self):
+        low_path=self.write("low.csv")
+        lines=low_path.read_text().splitlines()
         row=lines[2].split(",")
         row[4]="0.2"
         lines[2]=",".join(row)
-        path.write_text("\n".join(lines)+"\n")
-        with self.assertRaises(ValueError):
-            load_verified_session(path)
+        low_path.write_text("\n".join(lines)+"\n")
+        load_verified_session(low_path)
+
+        for name, value in (("negative.csv", "-0.1"), ("high.csv", "6.5")):
+            path=self.write(name)
+            lines=path.read_text().splitlines()
+            row=lines[2].split(",")
+            row[4]=value
+            lines[2]=",".join(row)
+            path.write_text("\n".join(lines)+"\n")
+            with self.assertRaises(ValueError):
+                load_verified_session(path)
 
 if __name__=="__main__":
     unittest.main()
