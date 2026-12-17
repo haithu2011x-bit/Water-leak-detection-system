@@ -52,8 +52,6 @@ def load_verified_session(path, normal_only=True):
         df[name]=pd.to_numeric(df[name],errors="coerce")
         if not np.isfinite(df[name]).all() or (df[name]<0).any() or (df[name]>6).any():
             raise ValueError(f"{path}: out-of-range values for {name}")
-        if ((df[name]>0)&(df[name]<0.3)).any():
-            raise ValueError(f"{path}: values below YF-S401 nominal range for {name}")
     features=make_features(df)
     if len(features)<20:
         raise ValueError(f"{path}: not enough continuous feature rows")
