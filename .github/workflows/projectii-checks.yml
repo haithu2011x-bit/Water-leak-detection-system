@@ -40,3 +40,6 @@ jobs:
 
       - name: Run all unit and navigation tests (temporary databases)
         run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Validate simultaneous-branch calibration template
+        run: python tools/flow_calibration.py check --input Docs/calibration_trials_template.csv
