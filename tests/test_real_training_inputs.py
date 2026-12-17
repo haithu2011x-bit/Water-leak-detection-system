@@ -101,7 +101,7 @@ class RealTrainingInputTests(unittest.TestCase):
                 return self
 
             def score_samples(self, values):
-                return [0.0] * len(values)
+                return values.index.to_numpy(dtype=float) * 0.0
 
         model_path = self.base / "candidate.joblib"
         meta_path = self.base / "candidate_meta.json"
