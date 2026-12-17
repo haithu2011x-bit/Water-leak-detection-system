@@ -2,11 +2,13 @@
 
 ## Ánh xạ cảm biến
 
+*(Nhìn theo chiều từ máy bơm tới bể hứng nước rò.)*
+
 | Sensor | Vị trí | GPIO | JSON |
 |---|---|---|---|
-| S0 | Ống chính | 25 | flow_main |
-| S1 | Nhánh A | 26 | flow_z1 |
-| S2 | Nhánh B | 27 | flow_z2 |
+| S0 | Ống chính (sau bơm) | 25 | flow_main |
+| S1 | Nhánh trái (sau van rò trái) | 26 | flow_z1 |
+| S2 | Nhánh phải (sau van rò phải) | 27 | flow_z2 |
 
 ## Mô hình thủy lực
 
@@ -44,6 +46,9 @@ Phải kiểm tra lại template và công cụ hiệu chuẩn trước khi
 sử dụng phương án đo hai nhánh đồng thời.
 
 ## Trạng thái nghiệm thu
+
+- Đã lắp mô hình thủy lực và thay thế cảm biến lỗi; cả 3 cảm biến S0, S1, S2 đều đã có tín hiệu xung.
+- Đang chờ hiệu chuẩn đồng thời 2 nhánh (`flow_path = BOTH`) bằng `tools/flow_calibration.py`.
 
 - Đã lắp mô hình thủy lực.
 - Đã đồng bộ ánh xạ GPIO trong mã nguồn.
