@@ -218,8 +218,8 @@ def export_verified_session_csv(db=DEFAULT_DB, session_id=None):
         if type(r["ts_ms"]) is not int or not 0 <= r["ts_ms"] < 2**32:
             raise ValueError(f"#{r['id']}: thời gian uptime ESP32 không hợp lệ.")
         if any(type(r[k]) not in (int, float) or not math.isfinite(r[k]) or r[k] < 0
-               or r[k] > 6.0 or (0 < r[k] < 0.3) for k in FLOW_KEYS):
-            raise ValueError(f"#{r['id']}: lưu lượng ngoài dải cảm biến hoặc lỗi.")
+               or r[k] > 6.0 for k in FLOW_KEYS):
+            raise ValueError(f"#{r['id']}: lưu lượng ngoài dải cảm biến (0..6 L/min) hoặc lỗi.")
         stamp = _time(r["ts_server"])
         if stamp is None:
             raise ValueError(f"#{r['id']}: thời gian server lỗi.")
