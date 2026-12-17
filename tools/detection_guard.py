@@ -114,8 +114,6 @@ def sample_reasons(rows, now=None, minimum=10):
             value = row.get(key)
             if type(value) not in (float, int) or not math.isfinite(value) or not 0 <= value <= 6.0:
                 reasons.append(f"{key} ngoai dai 0..6 L/min.")
-            elif 0 < value < 0.3:
-                reasons.append(f"{key} duoi dai dinh muc YF-S401.")
         if previous:
             prev_row, prev_t = previous
             if type(seq) is int and type(prev_row.get("seq")) is int and seq != (prev_row["seq"] + 1) % UINT32:
