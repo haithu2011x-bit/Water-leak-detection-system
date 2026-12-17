@@ -49,10 +49,3 @@ sử dụng phương án đo hai nhánh đồng thời.
 
 - Đã lắp mô hình thủy lực và thay thế cảm biến lỗi; cả 3 cảm biến S0, S1, S2 đều đã có tín hiệu xung.
 - Đang chờ hiệu chuẩn đồng thời 2 nhánh (`flow_path = BOTH`) bằng `tools/flow_calibration.py`.
-
-- Đã lắp mô hình thủy lực.
-- Đã đồng bộ ánh xạ GPIO trong mã nguồn.
-- Chưa nghiệm thu đầu nối và an toàn điện.
-- Chưa xác nhận xung, chưa hiệu chuẩn.
-- Chưa truyền dữ liệu cảm biến thật.
-- Chưa đánh giá AI bằng thực nghiệm.
