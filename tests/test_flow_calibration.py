@@ -35,6 +35,49 @@ class CalibrationTests(unittest.TestCase):
             self.assertAlmostEqual(summary[sensor]["checks"][0]["error_pct"], 0)
         self.assertIn("PULSES_PER_LITER_MAIN = 600.000f", render(summary, warnings, 12, 0))
 
+    def test_both_path_simultaneous_calibration(self):
+        trials = []
+        for i in range(1, 4):
+            for sensor, volume, pulses in (
+                ("MAIN", 1000.0, 600),
+                ("Z1", 500.0, 300),
+                ("Z2", 500.0, 300),
+            ):
+                trials.append(Trial(i, f"CAL{i}", "CAL", "BOTH", sensor,
+                                    volume, pulses, 60.0))
+        for sensor, volume, pulses in (
+            ("MAIN", 500.0, 300),
+            ("Z1", 250.0, 150),
+            ("Z2", 250.0, 150),
+        ):
+            trials.append(Trial(10, "CHECK01", "CHECK", "BOTH", sensor,
+                                volume, pulses, 30.0))
+
+        summary, warnings = compute_report(trials)
+        self.assertEqual(warnings, [])
+        for sensor in ("MAIN", "Z1", "Z2"):
+            self.assertAlmostEqual(summary[sensor]["pulses_per_litre"], 600)
+            self.assertEqual(summary[sensor]["cal_trials"], 3)
+            self.assertEqual(summary[sensor]["check_trials"], 1)
+
+    def test_both_path_volume_mismatch_warns(self):
+        trials = []
+        for i in range(1, 4):
+            volumes = ({"MAIN": 1000.0, "Z1": 400.0, "Z2": 400.0}
+                       if i == 1 else
+                       {"MAIN": 1000.0, "Z1": 500.0, "Z2": 500.0})
+            for sensor in ("MAIN", "Z1", "Z2"):
+                volume = volumes[sensor]
+                pulses = int(volume * 0.6)
+                trials.append(Trial(i, f"CAL{i}", "CAL", "BOTH", sensor,
+                                    volume, pulses, 60.0))
+        for sensor in ("MAIN", "Z1", "Z2"):
+            trials.append(Trial(10, "CHECK01", "CHECK", "BOTH", sensor,
+                                500.0, 300, 30.0))
+
+        _, warnings = compute_report(trials)
+        self.assertTrue(any("lech >2%" in warning for warning in warnings))
+
     def test_requires_three_cal_runs_for_each_sensor(self):
         with self.assertRaisesRegex(ValueError, "MAIN.*3 lan CAL"):
             compute_report([r for r in demo_trials() if not (r.sensor_id == "MAIN" and r.run_id == "CAL1")])
