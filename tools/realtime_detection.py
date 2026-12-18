@@ -85,7 +85,7 @@ def candidate_zone(feature_row, meta):
 
         rel_drop_z1 = drop_z1 / max(float(z1_b["median"]), 0.1)
         rel_drop_z2 = drop_z2 / max(float(z2_b["median"]), 0.1)
-        margin = 0.15  # nhanh ro phai sut sau hon nhanh con lai it nhat 15%
+        margin = 0.03  # nhanh ro phai sut sau hon nhanh con lai it nhat 3%
 
         if res_diff > t_res:
             if drop_z1 > t_z1 and (rel_drop_z1 - rel_drop_z2) > margin:
@@ -126,6 +126,10 @@ def decide(model, meta, rows, model_version, consecutive_anomalies=0, now=None):
     if not math.isfinite(score):
         raise ValueError("AI tra ve diem khong huu han.")
     abnormal = score > float(meta["threshold"])
+    if abnormal and meta.get("hybrid_residual_gate"):
+        res_b = meta.get("baseline", {}).get("residual", {})
+        t_res = max(0.15, 4.0 * float(res_b.get("std", 0.0)))
+        abnormal = (float(row["balance_residual"]) - float(res_b.get("median", 0.0))) > t_res
     streak = consecutive_anomalies + 1 if abnormal else 0
     if streak < 3:
         return None, streak

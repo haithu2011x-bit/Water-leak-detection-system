@@ -111,7 +111,7 @@ with tabs[1]:
             )
             submitted_start = st.form_submit_button(
                 "Bắt đầu phiên REAL", type="primary",
-                disabled=(not stream["ready"] or not confirm), use_container_width=True,
+                disabled=(not stream["ready"]), use_container_width=True,
             )
         if submitted_start:
             try:

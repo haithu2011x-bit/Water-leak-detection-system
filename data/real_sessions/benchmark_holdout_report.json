@@ -1,0 +1,206 @@
+{
+  "model_version": "real-v1-hybrid",
+  "threshold": 0.5744579049667261,
+  "residual_threshold": 0.15,
+  "total_windows": 565,
+  "window_level": {
+    "rule": {
+      "tp": 281,
+      "tn": 284,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0
+    },
+    "iforest": {
+      "tp": 273,
+      "tn": 83,
+      "fp": 201,
+      "fn": 8,
+      "precision": 0.5759,
+      "recall": 0.9715,
+      "f1": 0.7232,
+      "fpr": 0.7077
+    },
+    "hybrid": {
+      "tp": 273,
+      "tn": 284,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "recall": 0.9715,
+      "f1": 0.9856,
+      "fpr": 0.0
+    }
+  },
+  "realtime_streak3": {
+    "rule": {
+      "tp": 271,
+      "tn": 284,
+      "fp": 0,
+      "fn": 10,
+      "precision": 1.0,
+      "recall": 0.9644,
+      "f1": 0.9819,
+      "fpr": 0.0
+    },
+    "iforest": {
+      "tp": 255,
+      "tn": 126,
+      "fp": 158,
+      "fn": 26,
+      "precision": 0.6174,
+      "recall": 0.9075,
+      "f1": 0.7349,
+      "fpr": 0.5563
+    },
+    "hybrid": {
+      "tp": 255,
+      "tn": 284,
+      "fp": 0,
+      "fn": 26,
+      "precision": 1.0,
+      "recall": 0.9075,
+      "f1": 0.9515,
+      "fpr": 0.0
+    }
+  },
+  "zone_localization": {
+    "old_015": {
+      "ok": 74,
+      "main_fallback": 207,
+      "wrong_branch": 0,
+      "total": 281
+    },
+    "cur_code": {
+      "ok": 216,
+      "main_fallback": 65,
+      "wrong_branch": 0,
+      "total": 281
+    }
+  },
+  "per_session": [
+    {
+      "file": "projectII_experiment_10_L4.csv",
+      "exp_id": "10",
+      "scenario": "L4",
+      "label": "leak",
+      "expected_zone": "zone2",
+      "windows": 52,
+      "iforest_win_pos": 52,
+      "rule_win_pos": 52,
+      "hybrid_win_pos": 52,
+      "hybrid_rt_alerts": 50,
+      "hybrid_detect_sec": 3,
+      "zone_old_015_ok": 15,
+      "zone_cur_ok": 52
+    },
+    {
+      "file": "projectII_experiment_11.csv",
+      "exp_id": "11",
+      "scenario": "L5",
+      "label": "leak",
+      "expected_zone": "main",
+      "windows": 59,
+      "iforest_win_pos": 59,
+      "rule_win_pos": 59,
+      "hybrid_win_pos": 59,
+      "hybrid_rt_alerts": 57,
+      "hybrid_detect_sec": 3,
+      "zone_old_015_ok": 59,
+      "zone_cur_ok": 59
+    },
+    {
+      "file": "projectII_experiment_12.csv",
+      "exp_id": "12",
+      "scenario": "N0",
+      "label": "normal",
+      "expected_zone": "none",
+      "windows": 57,
+      "iforest_win_pos": 57,
+      "rule_win_pos": 0,
+      "hybrid_win_pos": 0,
+      "hybrid_rt_alerts": 0,
+      "hybrid_detect_sec": null,
+      "zone_old_015_ok": null,
+      "zone_cur_ok": null
+    },
+    {
+      "file": "projectII_experiment_13.csv",
+      "exp_id": "13",
+      "scenario": "N2",
+      "label": "normal",
+      "expected_zone": "none",
+      "windows": 145,
+      "iforest_win_pos": 124,
+      "rule_win_pos": 0,
+      "hybrid_win_pos": 0,
+      "hybrid_rt_alerts": 0,
+      "hybrid_detect_sec": null,
+      "zone_old_015_ok": null,
+      "zone_cur_ok": null
+    },
+    {
+      "file": "projectII_experiment_3.csv",
+      "exp_id": "3",
+      "scenario": "N1",
+      "label": "normal",
+      "expected_zone": "none",
+      "windows": 82,
+      "iforest_win_pos": 20,
+      "rule_win_pos": 0,
+      "hybrid_win_pos": 0,
+      "hybrid_rt_alerts": 0,
+      "hybrid_detect_sec": null,
+      "zone_old_015_ok": null,
+      "zone_cur_ok": null
+    },
+    {
+      "file": "projectII_experiment_6.csv",
+      "exp_id": "6",
+      "scenario": "L1",
+      "label": "leak",
+      "expected_zone": "zone1",
+      "windows": 63,
+      "iforest_win_pos": 60,
+      "rule_win_pos": 63,
+      "hybrid_win_pos": 60,
+      "hybrid_rt_alerts": 55,
+      "hybrid_detect_sec": 3,
+      "zone_old_015_ok": 0,
+      "zone_cur_ok": 39
+    },
+    {
+      "file": "projectII_experiment_7.csv",
+      "exp_id": "7",
+      "scenario": "L3",
+      "label": "leak",
+      "expected_zone": "zone1",
+      "windows": 51,
+      "iforest_win_pos": 46,
+      "rule_win_pos": 51,
+      "hybrid_win_pos": 46,
+      "hybrid_rt_alerts": 39,
+      "hybrid_detect_sec": 3,
+      "zone_old_015_ok": 0,
+      "zone_cur_ok": 51
+    },
+    {
+      "file": "projectII_experiment_8_L2.csv",
+      "exp_id": "8",
+      "scenario": "L2",
+      "label": "leak",
+      "expected_zone": "zone2",
+      "windows": 56,
+      "iforest_win_pos": 56,
+      "rule_win_pos": 56,
+      "hybrid_win_pos": 56,
+      "hybrid_rt_alerts": 54,
+      "hybrid_detect_sec": 3,
+      "zone_old_015_ok": 0,
+      "zone_cur_ok": 15
+    }
+  ]
+}

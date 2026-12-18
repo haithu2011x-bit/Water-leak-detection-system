@@ -79,7 +79,7 @@ Sau khi hoàn tất hiệu chuẩn/thu thập đo thật:
 4. Đánh giá trên **phiên holdout độc lập** của cả normal và leak:
 
 ```powershell
-.\.venv\Scripts\python.exe ai\evaluate_real.py --holdout data\real_exports\holdout_N4.csv data\real_exports\holdout_L1.csv --output data\real_exports\holdout_report.json
+.\.venv\Scripts\python.exe ai\evaluate_real.py --holdout data\real_exports\holdout_N1.csv data\real_exports\holdout_L1.csv --output data\real_exports\holdout_report.json
 ```
 
 5. Người thực hiện đọc báo cáo sai số, kiểm tra hiệu suất/zone và bằng chứng rồi mới quyết định có phê duyệt không. Sau khi duyệt thủ công, chép **candidate thật** sang `ai/iforest.joblib`, `ai/iforest_meta.json`; ghi SHA256 của hai file và dẫn nguồn kết quả kiểm thử vào `config/model_approval.json` (mẫu `config/model_approval.example.json`).
