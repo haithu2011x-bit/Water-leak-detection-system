@@ -1,0 +1,21 @@
+PROJECT II | HIEU CHUAN 3 FLOW YF-S401 | CHI SO LIEU DO THAT
+So dong hoan chinh: 12; dong mau chua nhap: 0
+He so tinh tu tong xung / tong the tich cua lan CAL, KHONG dung lan CHECK de fit.
+
+MAIN: PULSES_PER_LITER = 5224.697; CAL=3, CHECK=1, CV_CAL=1.13%
+  CHECK CHECK01: 2400.0 mL do that; 2450.5 mL tu xung; sai so +2.10%
+Z1: PULSES_PER_LITER = 5144.667; CAL=3, CHECK=1, CV_CAL=4.14%
+  CHECK CHECK01: 1100.0 mL do that; 1269.1 mL tu xung; sai so +15.37%
+Z2: PULSES_PER_LITER = 4625.556; CAL=3, CHECK=1, CV_CAL=3.80%
+  CHECK CHECK01: 1300.0 mL do that; 1399.4 mL tu xung; sai so +7.65%
+
+Gia tri dan vao firmware (sau khi xem xet sai so):
+constexpr float PULSES_PER_LITER_MAIN = 5224.697f;
+constexpr float PULSES_PER_LITER_Z1   = 5144.667f;
+constexpr float PULSES_PER_LITER_Z2   = 4625.556f;
+
+CANH BAO / MUC CAN XEM LAI:
+- Z1, CHECK CHECK01: sai so +15.37% >5% (moc can xem xet, khong phai tieu chuan cam bien)
+- Z2, CHECK CHECK01: sai so +7.65% >5% (moc can xem xet, khong phai tieu chuan cam bien)
+
+Luu y: Cac gia tri tren chi phan anh cac phep do da nhap; can xac nhan nguon so lieu.

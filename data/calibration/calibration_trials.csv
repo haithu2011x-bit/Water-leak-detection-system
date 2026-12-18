@@ -1,0 +1,13 @@
+run_id,phase,flow_path,sensor_id,volume_ml,pulses_start,pulses_end,duration_sec,notes
+CAL01,CAL,BOTH,MAIN,2000,0,10294,87.33,Dong 2 van ro; volume_ml = Z1 + Z2 trong cung khoang thoi gian
+CAL01,CAL,BOTH,Z1,900,0,4678,87.33,Nhanh trai S1 (GPIO26); hung coc rieng
+CAL01,CAL,BOTH,Z2,1100,0,4869,87.33,Nhanh phai S2 (GPIO27); hung coc rieng
+CAL02,CAL,BOTH,MAIN,2200,0,11490,97.27,Do lap 2; volume_ml = Z1 + Z2
+CAL02,CAL,BOTH,Z1,1000,0,4854,97.27,Do lap 2 nhanh trai S1
+CAL02,CAL,BOTH,Z2,1200,0,5480,97.27,Do lap 2 nhanh phai S2
+CAL03,CAL,BOTH,MAIN,2400,0,12699,105.92,Do lap 3; volume_ml = Z1 + Z2
+CAL03,CAL,BOTH,Z1,1100,0,5902,105.92,Do lap 3 nhanh trai S1
+CAL03,CAL,BOTH,Z2,1300,0,6303,105.92,Do lap 3 nhanh phai S2
+CHECK01,CHECK,BOTH,MAIN,2400,0,12803,106.23,Kiem tra doc lap; khong dung de tinh he so
+CHECK01,CHECK,BOTH,Z1,1100,0,6529,106.23,Kiem tra doc lap nhanh trai S1
+CHECK01,CHECK,BOTH,Z2,1300,0,6473,106.23,Kiem tra doc lap nhanh phai S2
