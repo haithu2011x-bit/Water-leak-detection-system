@@ -1,5 +1,8 @@
 # Checklist lúc nhận hàng (để không phải làm lại phần mềm)
 
+> Tài liệu lưu trữ của giai đoạn phát triển ban đầu. Dùng Docs/README.md để tra cứu tài liệu kỹ thuật hiện hành.
+
+
 - [ ] 1 ESP32 DevKit, 3 cảm biến YF-S401, bơm, dây, van, ống, phụ kiện đủ.
 - [ ] Xác nhận đúng dải đo 0,3–6 L/phút của phiên bản YF-S401 nhận hàng; kiểm tra mã model/in thực tế.
 - [ ] Kiểm tra ESP32 nhận COM và nạp firmware mẫu, chưa nối nước.

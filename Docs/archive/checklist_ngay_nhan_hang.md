@@ -1,5 +1,8 @@
 # Checklist an toàn khi phần cứng đến — Project II (3 YF-S401, không áp suất)
 
+> Tài liệu lưu trữ của giai đoạn phát triển ban đầu. Dùng Docs/README.md để tra cứu tài liệu kỹ thuật hiện hành.
+
+
 ## A. Trước khi nối điện
 - [ ] Kiểm kê 1 ESP32-WROOM-32D, 3 × YF-S401 (dải đã kiểm tra **0,3–6 L/phút**), bơm DC 12 V, nguồn phù hợp, ống, cút, van, khay hứng.
 - [ ] Xem nhãn/datasheet **đúng phiên bản** để xác định nguồn VCC/GND/SIGNAL; không suy theo màu dây.
@@ -28,6 +31,6 @@
 - [ ] Chỉ Z1 hoạt động → Main và Z1 tăng, Z2 gần 0; đảo lại với Z2.
 - [ ] Hai zone chạy đồng thời → kiểm tra `Main ≈ Z1 + Z2`, xét dung sai đo thực.
 - [ ] Kiểm tra reboot, mất Wi-Fi, MQTT reconnect và dấu `seq`/`boot_id`.
-- [ ] Hoàn thành các kịch bản N0–N3, L1–L5, F1 theo `docs/TEST_PLAN_REAL.md` đã có.
+- [ ] Hoàn thành các kịch bản N0–N3, L1–L5, F1 theo `../TEST_PLAN_REAL.md` đã có.
 
 **Không đặt ngưỡng AI hay khẳng định khả năng phát hiện rò nhỏ chỉ từ giả lập.** Rò sau cảm biến nhánh có thể tạo số đo giống sử dụng hợp lệ; cần mô tả giới hạn này trong báo cáo.
