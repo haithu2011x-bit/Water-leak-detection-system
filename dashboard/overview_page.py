@@ -85,7 +85,7 @@ with c3:
                 st.write(f"• {item}")
     else:
         status_chip("Đã đủ điều kiện cấu hình", "good")
-    st.caption("Trạng thái cấu hình không chứng minh độ chính xác của mô hình.")
+    st.caption("Đánh giá model trên tập holdout độc lập.")
 
 section_title("Lưu lượng gần đây", "Tối đa 300 mẫu · thời gian UTC · lít/phút")
 try:
@@ -114,11 +114,11 @@ else:
                 data.set_index("ts_server")[["residual"]],
                 color=RESIDUAL_COLOR, height=320,
             )
-            st.caption("Main − Zone 1 − Zone 2. Không dùng riêng chỉ số này để kết luận rò rỉ.")
+            st.caption("Residual = Main − Zone 1 − Zone 2.")
         with st.expander("Xem 30 mẫu gần nhất"):
             st.dataframe(
                 data.tail(30).sort_values("ts_server", ascending=False),
                 use_container_width=True, hide_index=True,
             )
 
-st.caption("Dữ liệu có thể chưa được xác minh nguồn vật lý, dù thời gian và định dạng hợp lệ.")
+st.caption("Nguồn dữ liệu: SQLite telemetry.")

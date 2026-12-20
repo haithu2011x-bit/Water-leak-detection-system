@@ -50,7 +50,7 @@ except (sqlite3.Error, OSError, ValueError) as exc:
     st.error(f"Không thể đọc dữ liệu telemetry: {exc}")
     st.stop()
 if df.empty:
-    empty_state("Chưa có telemetry", "Kiểm tra Collector, MQTT broker hoặc kết nối USB Serial. Không dùng dữ liệu giả để thay thế số đo thật.")
+    empty_state("Chưa có telemetry", "Kiểm tra Collector và kết nối USB Serial/MQTT.")
     st.stop()
 
 df = prepare_telemetry_history(df)
@@ -100,7 +100,7 @@ else:
     a.metric("Residual trung bình tuyệt đối", f"{avg_abs:.3f} L/min")
     b.metric("Residual tuyệt đối lớn nhất", f"{max_abs:.3f} L/min")
     c.metric("Số mẫu đang xem", f"{len(filtered):,}")
-    st.caption("Residual có thể chịu ảnh hưởng của sai số cảm biến, hiệu chuẩn, độ trễ và vị trí lắp đặt; không dùng riêng chỉ số này để kết luận rò rỉ.")
+    st.caption("Residual phản ánh sai lệch lưu lượng; cần đối chiếu cùng điều kiện vận hành.")
 
     section_title("Bảng dữ liệu", "Các mẫu mới nhất được hiển thị trước")
     table = filtered.sort_values("id", ascending=False).copy()
@@ -114,4 +114,4 @@ else:
         use_container_width=False,
     )
 
-st.caption("Nguồn dữ liệu: SQLite telemetry. Dữ liệu lịch sử có thể bao gồm mẫu chưa xác minh hoặc đã đánh dấu kịch bản.")
+st.caption("Nguồn: SQLite telemetry.")

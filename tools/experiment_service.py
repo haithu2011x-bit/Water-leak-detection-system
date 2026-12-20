@@ -1,7 +1,4 @@
-"""Backend for the real-experiment Streamlit UI. Never mutates telemetry or trains models.
-
-Requires tools/experiment_log.py from the previous Project II package.
-"""
+"""Manage experiment sessions and export telemetry CSV files."""
 import csv
 from contextlib import closing
 import io
@@ -53,7 +50,7 @@ def _time(s):
 
 
 def _recent_stream_check(con, now=None):
-    """Require v2 metadata and consecutive recent packets; still NOT device authentication."""
+    """Check recent ESP32 v2 packets."""
     now = now or utc_now()
     cols = {r[1] for r in con.execute("PRAGMA table_info(telemetry)")}
     if not {"device_id", "boot_id", "seq"} <= cols:
@@ -185,7 +182,7 @@ def session_quality(db=DEFAULT_DB, session_id=None):
 
 
 def export_verified_session_csv(db=DEFAULT_DB, session_id=None):
-    """Only completed operator-confirmed v2 session; NEVER auto-assert physical source."""
+    """Export a completed experiment session as CSV."""
     with closing(db_connect(db)) as con, con:
         setup_schema(con)
         sess = _session(con, session_id)

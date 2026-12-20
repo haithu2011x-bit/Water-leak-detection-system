@@ -1,9 +1,4 @@
-"""Read-only real-time detection until all explicit physical/model gates pass.
-
-NEVER starts model training and NEVER uses fake_sensor.py. By default this
-program only reports readiness. Alert writes require --watch, a currently valid
-operator arming file and independently approved REAL model artifacts.
-"""
+"""Run the real-time hybrid leak detector and zone estimator."""
 from __future__ import annotations
 
 import argparse
@@ -36,7 +31,7 @@ ROWS_SQL = """SELECT id,ts_server,ts_ms,flow_main,flow_z1,flow_z2,
 
 
 def read_latest(db=DB):
-    """Read-only: missing tables and old schema become explicit NOT READY."""
+    """Read recent telemetry and report schema readiness."""
     if not Path(db).is_file():
         return [], ["Chua co water.db tren may."]
     try:
@@ -68,7 +63,7 @@ def artifacts_ready(approval=APPROVAL, model=MODEL, meta_file=META, arming=ARMIN
 
 
 def candidate_zone(feature_row, meta):
-    """Dinh vi vung nghi ngo cho mo hinh van ro dat TRUOC S1 (trai) va S2 (phai)."""
+    """Estimate the suspected leak zone from branch-flow changes."""
     baseline = meta.get("baseline", {})
     try:
         res_b = baseline["residual"]
@@ -108,7 +103,7 @@ def candidate_zone(feature_row, meta):
 
 
 def decide(model, meta, rows, model_version, consecutive_anomalies=0, now=None):
-    """Return (decision or None, new streak). Pure except local ML scoring."""
+    """Return the current decision and consecutive detection count."""
     from ai.features import FEATURES, make_features
     from tools.alert_service import AlertDecision
 

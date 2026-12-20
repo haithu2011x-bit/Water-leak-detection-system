@@ -1,5 +1,8 @@
 # Project II — Bàn giao phần mềm trước khi nhận phần cứng
 
+> Tài liệu lưu trữ của giai đoạn phát triển ban đầu. Dùng Docs/README.md để tra cứu tài liệu kỹ thuật hiện hành.
+
+
 ## Trạng thái phạm vi
 
 Cơ sở: ESP32-WROOM-32D, 3 YF-S401 (Main, Zone 1, Zone 2), bơm 12V.

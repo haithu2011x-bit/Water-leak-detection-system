@@ -1,7 +1,4 @@
-"""Pure presentation filters for unverified telemetry and MQTT quality logs.
-
-These helpers do not modify SQLite data, provenance labels, or AI decisions.
-"""
+"""Filter telemetry history and quality-log data for dashboard views."""
 from __future__ import annotations
 
 import numpy as np

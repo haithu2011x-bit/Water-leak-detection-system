@@ -1,8 +1,4 @@
-"""Shared, restrained visual language for the Project II monitoring dashboard.
-
-Prefer native Streamlit widgets and accessible, meaningful status text.
-Only use HTML for layout details that Streamlit does not expose directly.
-"""
+"""Shared styling and layout components for the Streamlit dashboard."""
 from __future__ import annotations
 
 from html import escape
