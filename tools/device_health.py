@@ -18,15 +18,15 @@ def offline_decision(row, now=None, timeout_seconds=20):
     now = now or datetime.now(timezone.utc)
     if timeout_seconds < 10:
         raise ValueError("timeout must be >=10 seconds")
-    if not row or row.get("device_id")!=DEVICE_ID or row.get("label") or row.get("scenario_id"):
+    if not row or row.get("device_id") != DEVICE_ID or row.get("label") or row.get("scenario_id"):
         return None
     boot = row.get("boot_id")
     seq = row.get("seq")
     t = _utc(row.get("ts_server"))
-    if (not isinstance(boot, str) or len(boot)!=16 or
-        type(seq) is not int or not 0<=seq<2**32 or t is None):
+    if (not isinstance(boot, str) or len(boot) != 16 or
+        type(seq) is not int or not 0 <= seq < 2 ** 32 or t is None):
         return None
-    age = (now-t).total_seconds()
+    age = (now - t).total_seconds()
     if age < timeout_seconds:
         return None
     return AlertDecision(
@@ -55,8 +55,8 @@ def run():
     parser.add_argument("--mode", choices=("check", "watch"), default="check")
     parser.add_argument("--interval", type=float, default=5)
     args = parser.parse_args()
-    if not 1<=args.interval<=60: parser.error("interval 1..60")
-    if args.mode=="check":
+    if not 1 <= args.interval <= 60: parser.error("interval 1..60")
+    if args.mode == "check":
         errors, decision = check()
         if errors: print("NOT ARMED:", " | ".join(errors))
         elif decision: print("TELEMETRY STALE:", decision.reasons[0])
@@ -76,5 +76,5 @@ def run():
         print("\nStopped watchdog.")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     run()

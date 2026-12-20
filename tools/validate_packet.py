@@ -16,7 +16,7 @@ def validate(packet):
     warnings = list(report.warnings)
     if report.device_id is not None and report.device_id != "water-node-01":
         errors.append("unknown device_id: expected water-node-01")
-    if report.kind=="marked_simulation":
+    if report.kind == "marked_simulation":
         warnings.append("scenario/label is NOT an authenticated real measurement")
     return errors, warnings
 
@@ -30,7 +30,7 @@ def main():
     try:
         data = json.loads(args.file.read_text(encoding="utf-8") if args.file else args.json)
     except (OSError, json.JSONDecodeError) as exc:
-        raise SystemExit("Cannot read JSON: "+str(exc))
+        raise SystemExit("Cannot read JSON: " + str(exc))
     errors, warnings = validate(data)
     for msg in errors: print("ERROR:", msg)
     for msg in warnings: print("WARN:", msg)
@@ -39,5 +39,5 @@ def main():
     print("PASS: MQTT packet schema valid (this does NOT authenticate hardware).")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
