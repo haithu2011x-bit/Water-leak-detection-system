@@ -1,7 +1,4 @@
-"""Read-only validation helpers for Project II ESP32 3-flow telemetry.
-
-No database writes, no AI training. Format match is NOT physical provenance.
-"""
+"""Validate and classify incoming telemetry packets."""
 from __future__ import annotations
 
 import json
@@ -30,7 +27,7 @@ class PacketReport:
 
 
 def inspect_packet(payload: bytes | str | dict[str, Any]) -> PacketReport:
-    """Inspect packet. An ESP32-shaped packet is NOT authenticated as real data."""
+    """Validate fields and measurement ranges in a telemetry packet."""
     try:
         if isinstance(payload, bytes):
             if len(payload) > 8192:
@@ -114,7 +111,7 @@ def inspect_packet(payload: bytes | str | dict[str, Any]) -> PacketReport:
 
 @dataclass
 class StreamState:
-    """Track timing and sample sequence quality for one MQTT node."""
+    """Track packet timing and sequence continuity."""
     last_uptime: int | None = None
     last_receive_mono: float | None = None
     received: int = 0

@@ -1,9 +1,4 @@
-"""Alert Engine for Project II (ESP32 -> MQTT -> SQLite -> AI).
-
-Independent of telemetry collection and ML models. This module does not generate
-or classify leaks: an upstream, separately verified detector supplies decisions.
-All SQLite connections close explicitly, including on Windows.
-"""
+"""Store and manage alert events in SQLite."""
 from __future__ import annotations
 
 import json
@@ -26,11 +21,7 @@ PROVENANCE = {"unverified", "operator_confirmed"}
 
 @dataclass(frozen=True)
 class AlertDecision:
-    """One *new* upstream event. event_id must be stable across retries.
-
-    Pass e.g. device_id:boot_id:seq:model_version as event_id for AI decisions.
-    This class never assumes a matching format is physical proof of provenance.
-    """
+    """Alert decision produced by an upstream detector."""
     event_id: str
     device_id: str
     source: str
@@ -60,7 +51,7 @@ def _connection(db: str | Path):
 
 
 def init_db(db: str | Path = DEFAULT_DB) -> None:
-    """Add only alert-specific tables; never ALTER or UPDATE telemetry."""
+    """Create alert tables and indexes."""
     with closing(_connection(db)) as con:
         con.executescript("""
         CREATE TABLE IF NOT EXISTS alerts (
@@ -132,11 +123,7 @@ def _validate(decision: AlertDecision) -> None:
 
 def publish(decision: AlertDecision, db: str | Path = DEFAULT_DB,
             now: datetime | None = None, cooldown_seconds: int = 60) -> dict[str, Any]:
-    """Idempotent ingestion. Group repeated events into one active incident.
-
-    After close, suppress *new* events in the same group during cooldown.
-    No AI thresholds / decision logic here.
-    """
+    """Ingest an event and update its active alert group."""
     _validate(decision)
     if cooldown_seconds < 0:
         raise ValueError("cooldown_seconds must be nonnegative")
@@ -193,7 +180,7 @@ def publish(decision: AlertDecision, db: str | Path = DEFAULT_DB,
 
 def transition(alert_id: int, action: str, actor: str, note: str = "",
                db: str | Path = DEFAULT_DB, now: datetime | None = None) -> dict[str, Any]:
-    """Operator acknowledgement (not fix) or closure with audit history."""
+    """Acknowledge or close an alert and record the action."""
     if type(alert_id) is not int or alert_id <= 0:
         raise ValueError("Invalid alert ID")
     if action not in {"acknowledge", "close"}:

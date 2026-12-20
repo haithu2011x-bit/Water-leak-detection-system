@@ -1,4 +1,4 @@
-"""Passive MQTT monitor: read-only subscribe, never publishes telemetry or changes SQLite."""
+"""Monitor live MQTT telemetry quality."""
 from __future__ import annotations
 
 import argparse

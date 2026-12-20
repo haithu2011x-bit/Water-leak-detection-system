@@ -1,9 +1,4 @@
-"""Fail-closed checks for physical-device data and *real-data-approved* AI.
-
-Nothing in this module trains a model, edits SQLite, or assumes MQTT
-payloads authenticate a device. Operator declarations must be backed by
-actual physical checks; they are not cryptographic authentication.
-"""
+"""Validate model approval, runtime arming and telemetry readiness."""
 from __future__ import annotations
 
 import hashlib
@@ -42,7 +37,7 @@ def _digest(path):
 
 
 def approval_reasons(approval_file, model_file, meta_file):
-    """Require independent real-data sign-off and exact model/meta hashes."""
+    """Require independent model approval and matching artifact hashes."""
     doc = _load_json(approval_file)
     reasons = []
     if doc is None:
@@ -66,7 +61,7 @@ def approval_reasons(approval_file, model_file, meta_file):
 
 
 def arming_reasons(arming_file, now=None):
-    """Time-bounded operator authorization; local safeguard, not MQTT identity proof."""
+    """Check time-limited operator authorization."""
     doc = _load_json(arming_file)
     if doc is None:
         return ["Chua co cau hinh kich hoat giam sat that."]
@@ -85,7 +80,7 @@ def arming_reasons(arming_file, now=None):
 
 
 def sample_reasons(rows, now=None, minimum=10):
-    """Validate a contiguous v2 ESP32-shaped window; does NOT prove sender identity."""
+    """Validate a consecutive ESP32 v2 sample window."""
     now = now or datetime.now(timezone.utc)
     if len(rows) < minimum:
         return ["Can it nhat 10 mau moi lien tiep."]
@@ -136,7 +131,7 @@ def sample_reasons(rows, now=None, minimum=10):
 
 
 def model_meta_reasons(meta, expected_features):
-    """Check schema; model approval must be checked separately."""
+    """Check telemetry schema."""
     if not isinstance(meta, dict):
         return ["Metadata mo hinh khong hop le."]
     problems = []

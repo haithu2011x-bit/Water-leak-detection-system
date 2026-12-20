@@ -1,4 +1,4 @@
-"""Offline read-only audit of SQLite telemetry. Never marks anything REAL."""
+"""Audit telemetry records in SQLite for data-quality issues."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ REQUIRED = ("id", "ts_server", "ts_ms", "flow_main", "flow_z1", "flow_z2")
 
 
 def check_rows(database: Path, limit: int = 2000, gap: float = 2.5) -> dict:
-    """Read only; label 'format_esp32' means format only, NOT physical origin."""
+    """Inspect the schema and legacy label fields."""
     if not database.is_file():
         raise ValueError(f"Khong tim thay database: {database}")
     db_uri = database.resolve().as_uri() + "?mode=ro"
