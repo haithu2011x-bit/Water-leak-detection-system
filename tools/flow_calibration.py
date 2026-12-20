@@ -1,8 +1,4 @@
-"""Calibrate 3 flow sensors from REAL manual trials; never publishes MQTT or changes DB.
-
-Compatible with Python >=3.10.  Report needs 3 calibration runs + 1 independent
-verification run per sensor. Do not treat placeholder/example data as measurements.
-"""
+"""Calculate flow-sensor calibration coefficients from measured trials."""
 from __future__ import annotations
 
 import argparse
@@ -142,7 +138,7 @@ def compute_report(trials: list[Trial]) -> tuple[dict, list[str]]:
             raise ValueError(f"{sensor}: can toi thieu 3 lan CAL hoan thanh (hien co {len(cal)})")
         if not check:
             raise ValueError(f"{sensor}: can >=1 lan CHECK doc lap (khong dung de tinh he so)")
-        # A calibration coefficient from total pulses / total physically measured litres.
+        # Coefficient = total CAL pulses / measured CAL volume.
         coefficient = sum(t.pulses for t in cal) / sum(t.litres for t in cal)
         coefficients_per_run = [t.pulses_per_litre for t in cal]
         cv_pct = (pstdev(coefficients_per_run) / mean(coefficients_per_run) * 100) if len(cal) > 1 else 0
