@@ -1,7 +1,4 @@
-"""Launch local collector and dashboard, using MQTT or USB Serial.
-
-Never creates fake telemetry, trains AI, or arms detection automatically.
-"""
+"""Launch the local collector and Streamlit dashboard."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def commands(python=sys.executable, with_collector=True, with_monitor=False,
-             port=8501, transport="mqtt", serial_port=None, serial_baud=115200):
+             port = 8501, transport="mqtt", serial_port=None, serial_baud=115200):
     if not 1024 <= port <= 65535:
         raise ValueError("port must be between 1024 and 65535")
     if transport not in ("mqtt", "serial"):
@@ -54,8 +51,8 @@ def start():
     a = p.parse_args()
     try:
         specs = commands(with_collector=not a.no_collector, with_monitor=a.monitor,
-                         port=a.port, transport=a.transport,
-                         serial_port=a.serial_port, serial_baud=a.serial_baud)
+                         port = a.port, transport=a.transport,
+                         serial_port = a.serial_port, serial_baud=a.serial_baud)
     except ValueError as exc:
         p.error(str(exc))
     processes = []

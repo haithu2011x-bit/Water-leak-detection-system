@@ -1,8 +1,4 @@
-"""Online-safe SQLite backup using SQLite's backup API.
-
-Copies a consistent snapshot without shutting down the MQTT collector.
-Never edits, deletes or overwrites the source database.
-"""
+"""Create and verify SQLite backups."""
 from __future__ import annotations
 import argparse
 import hashlib
