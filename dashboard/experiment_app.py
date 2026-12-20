@@ -42,7 +42,7 @@ status_col, refresh_col = st.columns([4, 1])
 with status_col:
     if stream["ready"]:
         status_chip("Có luồng ESP32 v2 mới đúng cấu trúc", "good")
-        st.caption("Đây chỉ là kiểm tra định dạng và độ mới, không phải xác thực nguồn vật lý.")
+        st.caption("Kiểm tra định dạng và độ mới của telemetry.")
     else:
         status_chip("Chưa đủ điều kiện bắt đầu phiên REAL", "warn")
         st.caption(" ".join(stream["reasons"][:3]))
@@ -67,13 +67,13 @@ with tabs[0]:
             st.caption(active.get("start_note") or "Không có ghi chú bắt đầu.")
         else:
             st.info("Hiện không có phiên thí nghiệm đang chạy.")
-    st.caption("Phiên REAL cần kiểm tra luồng ESP32 v2 và xác nhận của người vận hành; định dạng dữ liệu không tự chứng minh nguồn vật lý.")
+    st.caption("Xác nhận ESP32 và trạng thái vận hành trước khi bắt đầu phiên REAL.")
     section_title("Quy trình đo")
     st.markdown(
         "**01 · Kiểm tra luồng**  →  **02 · Chọn kịch bản**  →  "
         "**03 · Ghi phiên**  →  **04 · Đánh giá & xuất dữ liệu**"
     )
-    st.caption("Kiểm tra cấu trúc và thời gian mẫu trước khi ghi phiên; đánh giá chất lượng sau khi kết thúc.")
+    st.caption("Kiểm tra mẫu trước khi ghi; đánh giá chất lượng sau khi kết thúc.")
     section_title("Phiên gần đây")
     if sessions:
         recent = pd.DataFrame(sessions[:8])
@@ -186,12 +186,12 @@ with tabs[2]:
                     mime="text/csv",
                     type="primary",
                 )
-                st.caption("CSV chỉ xuất khi phiên đã hoàn tất và vượt qua các kiểm tra dữ liệu REAL trong backend.")
+                st.caption("Chỉ xuất CSV khi phiên đã kết thúc và đạt kiểm tra dữ liệu.")
             except (ValueError, OSError) as exc:
                 st.warning(f"Chưa thể xuất phiên này: {exc}")
         else:
             st.info("Kết thúc phiên trước khi xuất CSV.")
-        st.caption("Residual và các chỉ số chất lượng không tự chứng minh có rò rỉ hoặc xác nhận vị trí rò.")
+        st.caption("Residual và chỉ số chất lượng hỗ trợ phân tích dữ liệu.")
 
 with tabs[3]:
     section_title("Danh mục kịch bản", "Các mã kịch bản được định nghĩa trong experiment_log.py")
@@ -200,4 +200,4 @@ with tabs[3]:
         for key, values in SCENARIOS.items()
     ]
     st.dataframe(pd.DataFrame(scenario_rows), use_container_width=True, hide_index=True)
-    st.caption("Kịch bản là cấu hình ghi nhận thí nghiệm; kết quả phải được đo từ phần cứng và kiểm tra độc lập.")
+    st.caption("Đối chiếu kịch bản với số đo và nhật ký thực nghiệm.")

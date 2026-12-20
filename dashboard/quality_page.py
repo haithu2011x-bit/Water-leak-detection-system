@@ -111,4 +111,4 @@ st.download_button(
     file_name="mqtt_quality_log.csv",
     mime="text/csv",
 )
-st.caption("Số mẫu thiếu theo seq không đồng nghĩa chắc chắn với mất gói MQTT. Bản tin đúng định dạng cũng không tự xác thực nguồn ESP32 vật lý.")
+st.caption("Seq gap cho biết số mẫu không được ghi nhận trong luồng; nguyên nhân cần kiểm tra riêng.")

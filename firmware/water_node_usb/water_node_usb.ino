@@ -207,7 +207,7 @@ void loop() {
 
   ++seq;
 
-char payload[256];
+  char payload[256];
   snprintf(
       payload,
       sizeof(payload),

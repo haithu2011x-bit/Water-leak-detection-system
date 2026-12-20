@@ -26,7 +26,6 @@ with st.sidebar:
     st.caption("Thiết bị: ESP32 · 3 cảm biến YF-S401")
     st.caption("Lưu trữ: SQLite")
     st.divider()
-    st.caption("Số đo đúng định dạng chưa xác nhận nguồn phần cứng.")
 
 pages = {
     "Theo dõi": [
