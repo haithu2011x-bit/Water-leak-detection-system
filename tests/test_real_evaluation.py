@@ -21,7 +21,7 @@ class HoldoutTests(unittest.TestCase):
         self.dir = Path(self.t.name)
         self.meta = dict(features=FEATURES, threshold=0.5, experiment_ids=["train-0"])
     def create(self, name, session, label):
-        path = self.dir/name
+        path = self.dir / name
         start = datetime(2026, 10, 17, tzinfo=timezone.utc)
         columns = ["id", "ts_server", "flow_main", "flow_z1", "flow_z2", "label",
                  "scenario_id", "experiment_id", "source"]
@@ -29,9 +29,9 @@ class HoldoutTests(unittest.TestCase):
             out = csv.DictWriter(file, fieldnames=columns)
             out.writeheader()
             for i in range(30):
-                out.writerow(dict(id=i+1, ts_server=(start+timedelta(seconds=i)).isoformat(),
+                out.writerow(dict(id=i + 1, ts_server=(start + timedelta(seconds=i)).isoformat(),
                      flow_main = 1.0, flow_z1=0.6, flow_z2=0.4, label=label,
-                     scenario_id = ("N1" if label=="normal" else "L1"),
+                     scenario_id = ("N1" if label == "normal" else "L1"),
                      experiment_id = session, source="real_operator_confirmed"))
         return path
     def test_real_normal_and_leak_holdout(self):
@@ -52,5 +52,5 @@ class HoldoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(FixedModel(), self.meta, [normal])
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,7 @@ class UnifiedDashboardTests(unittest.TestCase):
             con.executemany("""INSERT INTO telemetry
                 (id,ts_server,ts_ms,flow_main,flow_z1,flow_z2,label,scenario_id)
                 VALUES (?,?,?,?,?,?,?,?)""", [
-                (1, (now-timedelta(minutes=3)).isoformat(), 1700000000000, 2., 1., 1., 'normal', 'normal'),
+                (1, (now - timedelta(minutes=3)).isoformat(), 1700000000000, 2., 1., 1., 'normal', 'normal'),
                 (2, now.isoformat(), 10000, 0., 0., 0., '', '')])
             con.execute("INSERT INTO experiment_sessions VALUES(1,NULL)")
             con.execute("INSERT INTO experiment_sessions VALUES(2,'2026-10-14')")
@@ -59,16 +59,16 @@ class UnifiedDashboardTests(unittest.TestCase):
         self.assertTrue(overview(self.db)['latest_marked_legacy'])
 
     def test_missing_db_not_created(self):
-        missing = self.root/'missing.db'
+        missing = self.root / 'missing.db'
         with self.assertRaises(FileNotFoundError):
             overview(missing)
         self.assertFalse(missing.exists())
 
     def test_optional_quality_log(self):
         self.assertIsNone(quality_log_snapshot(self.root)['path'])
-        folder = self.root/'data'/'quality'
+        folder = self.root / 'data' / 'quality'
         folder.mkdir()
-        with (folder/'mqtt_quality_v2.csv').open('w', encoding='utf-8-sig', newline='') as fh:
+        with (folder / 'mqtt_quality_v2.csv').open('w', encoding='utf-8-sig', newline='') as fh:
             writer = csv.DictWriter(fh, ['kind', 'received_utc', 'missing_samples_cumulative'])
             writer.writeheader()
             writer.writerow({'kind':'invalid', 'received_utc':'2026-10-15T00:00:00+00:00', 'missing_samples_cumulative':'3'})
@@ -80,5 +80,5 @@ class UnifiedDashboardTests(unittest.TestCase):
         self.assertEqual(age_seconds('2026-10-17T09:59:59+00:00', now), 1.)
         self.assertIsNone(age_seconds('2026-10-17 10:00:00', now))
 
-if __name__=='__main__':
+if __name__ == '__main__':
     unittest.main()

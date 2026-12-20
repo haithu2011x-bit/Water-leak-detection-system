@@ -18,14 +18,14 @@ class RealTrainingInputTests(unittest.TestCase):
     def write(self, name, experiment_id=1, source="real_operator_confirmed",
               label = "normal", count=30, flow_main=1.0, flow_z1=0.6,
               flow_z2 = 0.4, scenario_id="N1"):
-        path = self.base/name
+        path = self.base / name
         start = datetime(2026, 10, 17, 8, 0, 0, tzinfo=timezone.utc)
         with path.open("w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=["id", "ts_server", "flow_main",
                 "flow_z1", "flow_z2", "source", "label", "scenario_id", "experiment_id"])
             writer.writeheader()
             for i in range(count):
-                writer.writerow(dict(id=i+1, ts_server=(start+timedelta(seconds=i)).isoformat(),
+                writer.writerow(dict(id=i + 1, ts_server=(start + timedelta(seconds=i)).isoformat(),
                     flow_main = flow_main, flow_z1=flow_z1, flow_z2=flow_z2,
                     source = source, label=label, scenario_id=scenario_id,
                     experiment_id = experiment_id))
@@ -67,7 +67,7 @@ class RealTrainingInputTests(unittest.TestCase):
         row = lines[2].split(",")
         row[4] = "0.2"
         lines[2] = ",".join(row)
-        low_path.write_text("\n".join(lines)+"\n")
+        low_path.write_text("\n".join(lines) + "\n")
         load_verified_session(low_path)
 
         for name, value in (("negative.csv", "-0.1"), ("high.csv", "6.5")):
@@ -76,7 +76,7 @@ class RealTrainingInputTests(unittest.TestCase):
             row = lines[2].split(",")
             row[4] = value
             lines[2] = ",".join(row)
-            path.write_text("\n".join(lines)+"\n")
+            path.write_text("\n".join(lines) + "\n")
             with self.assertRaises(ValueError):
                 load_verified_session(path)
 
@@ -116,5 +116,5 @@ class RealTrainingInputTests(unittest.TestCase):
         self.assertAlmostEqual(metadata["baseline"]["residual"]["median"], 0.0)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

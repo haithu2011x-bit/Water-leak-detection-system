@@ -13,7 +13,7 @@ class SafeReadinessTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.db = self.root/"measurements.db"
+        self.db = self.root / "measurements.db"
         self.now = datetime.now(timezone.utc)
         with closing(sqlite3.connect(self.db)) as con:
             con.execute("""CREATE TABLE telemetry(
@@ -22,15 +22,15 @@ class SafeReadinessTests(unittest.TestCase):
                 device_id TEXT,boot_id TEXT,seq INTEGER)""")
             for i in range(10):
                 con.execute("INSERT INTO telemetry VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
-                    i+1, (self.now-timedelta(seconds=9-i)).isoformat(), 1000*i,
+                    i + 1, (self.now - timedelta(seconds=9 - i)).isoformat(), 1000 * i,
                     1.0, 0.6, 0.4, '', '', 'water-node-01', '0123456789abcdef', i))
             con.commit()
 
     def readiness(self):
-        return status(db=self.db, model=self.root/'missing.joblib',
-                      meta_file = self.root/'missing_meta.json',
-                      approval = self.root/'approval.json',
-                      arming = self.root/'arming.json', now=self.now)
+        return status(db=self.db, model=self.root / 'missing.joblib',
+                      meta_file = self.root / 'missing_meta.json',
+                      approval = self.root / 'approval.json',
+                      arming = self.root / 'arming.json', now=self.now)
 
     def test_no_approval_never_creates_alert_or_model(self):
         before = self.db.read_bytes()
@@ -41,7 +41,7 @@ class SafeReadinessTests(unittest.TestCase):
         with closing(sqlite3.connect(self.db)) as con:
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             self.assertNotIn("alerts", tables)
-        self.assertFalse((self.root/'missing.joblib').exists())
+        self.assertFalse((self.root / 'missing.joblib').exists())
 
     def test_legacy_label_prevents_real_inference(self):
         with closing(sqlite3.connect(self.db)) as con:
@@ -50,5 +50,5 @@ class SafeReadinessTests(unittest.TestCase):
         reasons, _, _ = self.readiness()
         self.assertIn("nhan", " ".join(reasons).lower())
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

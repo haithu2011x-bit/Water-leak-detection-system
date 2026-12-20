@@ -10,7 +10,7 @@ class HealthTests(unittest.TestCase):
     def row(self, seconds_ago=30):
         return dict(device_id="water-node-01", boot_id="0123456789abcdef", seq=200,
                     label = "", scenario_id="",
-                    ts_server = (self.now-timedelta(seconds=seconds_ago)).isoformat())
+                    ts_server = (self.now - timedelta(seconds=seconds_ago)).isoformat())
     def test_stale_creates_idempotent_offline_event(self):
         a = offline_decision(self.row(), now=self.now)
         b = offline_decision(self.row(), now=self.now)
@@ -32,5 +32,5 @@ class HealthTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             offline_decision(self.row(), now=self.now, timeout_seconds=3)
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MQTTContractTests(unittest.TestCase):
     def packet(self):
-        return json.loads((ROOT/"Docs"/"mqtt_packet_example.json").read_text(encoding="utf-8"))
+        return json.loads((ROOT / "Docs" / "mqtt_packet_example.json").read_text(encoding="utf-8"))
     def test_example_v2_passes(self):
         errors, warnings = validate(self.packet())
         self.assertFalse(errors, errors)
@@ -33,5 +33,5 @@ class MQTTContractTests(unittest.TestCase):
         self.assertNotIn("pressure_mv", p)
         self.assertEqual(validate(p)[0], [])
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()
